@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pronto pra Prova — Hevy Labs</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header>
+  <div class="sign" aria-hidden="true">✓</div>
+  <div class="brand">
+    <h1 id="appName">Pronto pra Prova</h1>
+    <p data-pt="Seu histórico no Hevy virando prontidão pra qualquer prova — TAF do Brasil, FBI, Marines, Espanha, Portugal — ou pra sua meta de treino" data-en="Your Hevy history turned into readiness for any test — Brazil TAF, FBI, Marines, Spain, Portugal — or your training goal" data-es="Tu historial en Hevy convertido en preparación para cualquier prueba — TAF de Brasil, FBI, Marines, España, Portugal — o para tu objetivo de entrenamiento">Seu histórico no Hevy virando prontidão pra qualquer prova — TAF do Brasil, FBI, Marines, Espanha, Portugal — ou pra sua meta de treino</p>
+  </div>
+  <span class="badge">HEVY LABS · NICHE SOLUTION</span>
+  <div class="lang" role="group" aria-label="Idioma / Language / Idioma"><button id="langPt" data-lang="pt" class="on">PT</button><button id="langEn" data-lang="en">EN</button><button id="langEs" data-lang="es">ES</button></div>
+</header>
+
+<nav class="modes" aria-label="Provas por país e modos de treino / Tests by country and training modes">
+  <div class="modeSection">
+    <p class="modeSectionTitle" data-pt="PROVAS · POR PAÍS" data-en="TESTS · BY COUNTRY" data-es="PRUEBAS · POR PAÍS">PROVAS · POR PAÍS</p>
+    <div class="countryGroup">
+      <span class="countryLabel" data-pt="BRASIL" data-en="BRAZIL" data-es="BRASIL">BRASIL</span>
+      <div class="modeRow">
+        <button class="modeBtn on" data-mode="taf" style="--mc:#ffd21f"><b>TAF</b><small data-pt="Prova física · principal" data-en="Physical test · main" data-es="Prueba física · principal">Prova física · principal</small></button>
+      </div>
+    </div>
+    <div class="countryGroup">
+      <span class="countryLabel" data-pt="ESTADOS UNIDOS" data-en="UNITED STATES" data-es="ESTADOS UNIDOS">ESTADOS UNIDOS</span>
+      <div class="modeRow">
+        <button class="modeBtn" data-mode="fbi" style="--mc:#4da3ff"><b>FBI</b><small data-pt="Agente especial · PFT" data-en="Special Agent · PFT" data-es="Agente especial · PFT">Agente especial · PFT</small></button>
+        <button class="modeBtn" data-mode="cooper" style="--mc:#7dd0ff"><b data-pt="POLÍCIA · COOPER" data-en="POLICE · COOPER" data-es="POLICÍA · COOPER">POLÍCIA · COOPER</b><small data-pt="Polícia estadual" data-en="State police" data-es="Policía estatal">Polícia estadual</small></button>
+        <button class="modeBtn" data-mode="aft" style="--mc:#8fd14f"><b data-pt="EXÉRCITO · AFT" data-en="ARMY · AFT" data-es="EJÉRCITO · AFT">EXÉRCITO · AFT</b><small>Army Fitness Test</small></button>
+        <button class="modeBtn" data-mode="marines" style="--mc:#ff8a5c"><b>MARINES PFT</b><small data-pt="Fuzileiros Navais" data-en="Marine Corps" data-es="Marines">Fuzileiros Navais</small></button>
+      </div>
+    </div>
+    <div class="countryGroup">
+      <span class="countryLabel" data-pt="ESPANHA" data-en="SPAIN" data-es="ESPAÑA">ESPANHA</span>
+      <div class="modeRow">
+        <button class="modeBtn" data-mode="espanha" style="--mc:#ffcf3f"><b>POLICÍA NACIONAL</b><small data-pt="Barra/suspensão · 1.000 m" data-en="Pull-ups/hang · 1,000 m" data-es="Dominadas/suspensión · 1.000 m">Barra/suspensão · 1.000 m</small></button>
+      </div>
+    </div>
+    <div class="countryGroup">
+      <span class="countryLabel">PORTUGAL</span>
+      <div class="modeRow">
+        <button class="modeBtn" data-mode="portugal" style="--mc:#3fd68f"><b>PSP / GNR</b><small data-pt="Flexões · abdominais · 1.000 m" data-en="Push-ups · sit-ups · 1,000 m" data-es="Flexiones · abdominales · 1.000 m">Flexões · abdominais · 1.000 m</small></button>
+      </div>
+    </div>
+  </div>
+  <div class="modeSection">
+    <p class="modeSectionTitle" data-pt="TREINO" data-en="TRAINING" data-es="ENTRENAMIENTO">TREINO</p>
+    <div class="modeRow">
+      <button class="modeBtn" data-mode="forca" style="--mc:#ff6a2b"><b data-pt="FORÇA" data-en="STRENGTH" data-es="FUERZA">FORÇA</b><small data-pt="Supino · agachamento · terra" data-en="Bench · squat · deadlift" data-es="Press de banca · sentadilla · peso muerto">Supino · agachamento · terra</small></button>
+      <button class="modeBtn" data-mode="corrida" style="--mc:#2ee6a8"><b data-pt="CORRIDA" data-en="RUNNING" data-es="CARRERA">CORRIDA</b><small data-pt="Distância e sessões" data-en="Distance and sessions" data-es="Distancia y sesiones">Distância e sessões</small></button>
+      <button class="modeBtn" data-mode="calistenia" style="--mc:#45c8ff"><b data-pt="CALISTENIA" data-en="CALISTHENICS" data-es="CALISTENIA">CALISTENIA</b><small data-pt="Barra · flexão · abdominal" data-en="Pull-ups · push-ups · sit-ups" data-es="Dominadas · flexiones · abdominales">Barra · flexão · abdominal</small></button>
+      <button class="modeBtn" data-mode="constancia" style="--mc:#ff4d8d"><b data-pt="CONSTÂNCIA" data-en="CONSISTENCY" data-es="CONSTANCIA">CONSTÂNCIA</b><small data-pt="Treinos por semana" data-en="Workouts per week" data-es="Entrenamientos por semana">Treinos por semana</small></button>
+    </div>
+  </div>
+</nav>
+
+<main>
+<section class="hero">
+  <div class="heroText">
+    <p class="kicker" id="modeKicker">MODO TAF</p>
+    <h2 id="heroTitle">Você treina. Mas passa no dia da prova?</h2>
+    <p id="heroText"></p>
+    <div class="actions"><a class="btn primary" href="/auth/hevy" data-pt="Conectar meu Hevy" data-en="Connect my Hevy" data-es="Conectar mi Hevy">Conectar meu Hevy</a></div>
+    <p class="note" data-pt="Sem conta? Teste um perfil de demonstração — funciona em todos os modos:" data-en="No account? Try a demo profile — it works in every mode:" data-es="¿Sin cuenta? Prueba un perfil de demostración: funciona en todos los modos:">Sem conta? Teste um perfil de demonstração — funciona em todos os modos:</p>
+    <div class="actions profiles">
+      <button class="btn profile" data-profile="beginner" data-pt="Iniciante" data-en="Beginner" data-es="Principiante">Iniciante</button>
+      <button class="btn profile" data-profile="almost" data-pt="Quase lá" data-en="Almost there" data-es="Casi listo">Quase lá</button>
+      <button class="btn profile" data-profile="ready" data-pt="Pronto" data-en="Ready" data-es="Listo">Pronto</button>
+    </div>
+    <p class="note" id="status" data-pt="Somente leitura (escopo read-workout). Nada é alterado na sua conta." data-en="Read-only (read-workout scope). Nothing in your account is changed." data-es="Solo lectura (alcance read-workout). Nada se modifica en tu cuenta.">Somente leitura (escopo read-workout). Nada é alterado na sua conta.</p>
+  </div>
+
+  <div class="ticket" aria-label="Índice de prontidão">
+    <div class="ticketTop">
+      <span data-pt="ÍNDICE DE PRONTIDÃO" data-en="READINESS INDEX" data-es="ÍNDICE DE PREPARACIÓN">ÍNDICE DE PRONTIDÃO</span>
+      <span id="ticketMode">TAF</span>
+    </div>
+    <div class="placar"><strong id="score">—</strong><span class="placarMax">/100</span></div>
+    <div class="stamp" id="stamp">SEM DADOS</div>
+    <small id="scoreLabel" data-pt="conecte ou veja a demo" data-en="connect or try the demo" data-es="conecta o mira la demo">conecte ou veja a demo</small>
+    <div class="lanes" aria-hidden="true"><i id="scoreBar"></i></div>
+    <div class="ticketFoot">
+      <span data-pt="FÓRMULA ABERTA: DESEMPENHO 60 · CONSTÂNCIA 25 · RECÊNCIA 15" data-en="OPEN FORMULA: PERFORMANCE 60 · CONSISTENCY 25 · RECENCY 15" data-es="FÓRMULA ABIERTA: RENDIMIENTO 60 · CONSTANCIA 25 · RECENCIA 15">FÓRMULA ABERTA: DESEMPENHO 60 · CONSTÂNCIA 25 · RECÊNCIA 15</span>
+    </div>
+  </div>
+</section>
+
+<section class="panel sim">
+  <h3 id="simTitle">Simulador do dia da prova</h3>
+  <p class="note" id="simNote"></p>
+  <div class="simForm" id="simForm"></div>
+  <div id="simVerdict" class="simVerdict"></div>
+  <div id="simPoints" class="simPoints"></div>
+</section>
+
+<section class="grid cards">
+  <article><span data-pt="CONSTÂNCIA · 8 SEMANAS" data-en="CONSISTENCY · 8 WEEKS" data-es="CONSTANCIA · 8 SEMANAS">CONSTÂNCIA · 8 SEMANAS</span><strong id="consistency">—</strong><small id="consistencyNote"></small></article>
+  <article><span data-pt="SEQUÊNCIA ATUAL" data-en="CURRENT STREAK" data-es="RACHA ACTUAL">SEQUÊNCIA ATUAL</span><strong id="streak">—</strong><small id="streakNote"></small></article>
+  <article><span id="card3Label">VOLUME SEMANAL</span><strong id="volume">—</strong><small id="volumeNote"></small></article>
+  <article><span data-pt="ÚLTIMO TREINO" data-en="LAST WORKOUT" data-es="ÚLTIMO ENTRENAMIENTO">ÚLTIMO TREINO</span><strong id="last">—</strong><small id="lastNote"></small></article>
+</section>
+
+<section class="grid two">
+  <article class="panel"><h3 id="lightsTitle">Semáforo da prova</h3><div id="lights"></div>
+    <p class="note" data-pt="Regras transparentes, sem caixa-preta: cada cor mostra o número que a gerou. Sem registro no Hevy = “sem dados”, nunca nota zero disfarçada." data-en="Transparent rules, no black box: every color shows the number behind it. No Hevy record = “no data”, never a disguised zero." data-es="Reglas transparentes, sin caja negra: cada color muestra el número que lo generó. Sin registro en Hevy = «sin datos», nunca un cero disfrazado.">Regras transparentes, sem caixa-preta: cada cor mostra o número que a gerou. Sem registro no Hevy = “sem dados”, nunca nota zero disfarçada.</p></article>
+  <article class="panel"><h3 id="chartTitle">Volume por semana</h3><div id="chart" class="chart"></div></article>
+</section>
+
+<section class="grid two">
+  <article class="panel"><h3 id="exTitle">Exercícios que contam</h3><div id="exercises"></div></article>
+  <article class="panel coach"><h3 data-pt="PRÓXIMA SESSÃO SUGERIDA" data-en="SUGGESTED NEXT SESSION" data-es="PRÓXIMA SESIÓN SUGERIDA">PRÓXIMA SESSÃO SUGERIDA</h3>
+    <p id="coach" data-pt="Veja a demonstração para gerar a recomendação." data-en="Try a demo profile to generate the recommendation." data-es="Mira la demostración para generar la recomendación.">Veja a demonstração para gerar a recomendação.</p>
+    <ul id="coachList"></ul>
+    <p class="note" data-pt="Sugestão automática a partir dos seus dados. Você decide; o app nunca escreve na sua conta." data-en="Automatic suggestion from your data. You decide; the app never writes to your account." data-es="Sugerencia automática a partir de tus datos. Tú decides; la app nunca escribe en tu cuenta.">Sugestão automática a partir dos seus dados. Você decide; o app nunca escreve na sua conta.</p></article>
+</section>
+
+<footer data-pt="Feito para quem treina depois do trabalho mirando uma prova — TAF de ferrovia e segurança, FBI, Marines, polícia da Espanha e de Portugal, ou a própria meta. Dados via API oficial do Hevy (OAuth, somente leitura). Projeto independente, sem afiliação com a Hevy." data-en="Built for people training after work for a test — railway and security TAF, FBI, Marines, Spain and Portugal police tests, or their own goal. Data via the official Hevy API (OAuth, read-only). Independent project, not affiliated with Hevy." data-es="Hecho para quien entrena después del trabajo preparando una prueba — TAF de ferrocarril y seguridad, FBI, Marines, policía de España y Portugal, o su propio objetivo. Datos vía la API oficial de Hevy (OAuth, solo lectura). Proyecto independiente, sin afiliación con Hevy.">Feito para quem treina depois do trabalho mirando uma prova — TAF de ferrovia e segurança, FBI, Marines, polícia da Espanha e de Portugal, ou a própria meta. Dados via API oficial do Hevy (OAuth, somente leitura). Projeto independente, sem afiliação com a Hevy.</footer>
+</main>
+<script src="app.js"></script>
+</body></html>

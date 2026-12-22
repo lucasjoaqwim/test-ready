@@ -1,0 +1,154 @@
+/* Pronto pra Prova — visual irmão do Hevy: fundo quase preto azulado, azul único
+   de ação, cards limpos tipo lista de treino, números tabulares. Identidade própria:
+   seletor por países, cor do modo como detalhe, carimbo discreto. Sem logo/marca Hevy. */
+:root{
+  --bg:#0e1116; --panel:#161b22; --panel2:#1f2630; --panel3:#283040;
+  --line:#283040; --line2:#37445a;
+  --text:#f2f5f9; --muted:#a7b3c4; --dim:#7c8a9e;
+  --blue:#1e6fff; --blue-dark:#1857cc; --blue-soft:rgba(30,111,255,.14);
+  --mode:#ffd21f;
+  --green:#2fbf71; --amber:#f5b83d; --red:#f0524f;
+  --sans:Inter,"Figtree",system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);
+  font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button{font-family:inherit}
+header{display:flex;gap:14px;align-items:center;padding:16px 28px;border-bottom:1px solid var(--line);
+  background:rgba(14,17,22,.92);position:sticky;top:0;z-index:5;backdrop-filter:blur(8px)}
+.sign{display:flex;align-items:center;justify-content:center;width:42px;height:42px;flex:none;
+  background:var(--blue);color:#fff;border-radius:12px;font-size:22px;font-weight:800}
+.brand h1{margin:0;font-size:24px;font-weight:800;letter-spacing:-.01em}
+.brand p{margin:3px 0 0;color:var(--muted);font-size:13.5px;max-width:580px;line-height:1.45}
+.badge{margin-left:auto;color:var(--dim);border:1px solid var(--line);border-radius:999px;
+  padding:6px 12px;font-size:11px;font-weight:700;letter-spacing:.08em;white-space:nowrap}
+/* Seletor de idioma: segmented control tipo Hevy (kg/lbs) */
+.lang{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px;flex:none}
+.lang button{background:transparent;color:var(--muted);border:0;border-radius:7px;
+  padding:6px 14px;font-weight:700;font-size:13.5px;cursor:pointer}
+.lang button.on{background:var(--blue);color:#fff}
+
+/* Modos: provas por país + treino. Cards discretos, cor do modo só como detalhe. */
+.modes{max-width:1160px;margin:20px auto 0;padding:0 24px}
+.modeSection{margin-bottom:16px}
+.modeSectionTitle{font-size:12px;font-weight:700;letter-spacing:.12em;color:var(--dim);margin:0 0 10px}
+.countryGroup{display:grid;grid-template-columns:170px 1fr;gap:12px;align-items:center;margin-bottom:8px}
+.countryLabel{font-size:13px;font-weight:700;letter-spacing:.08em;color:var(--muted);padding-left:2px}
+.modeRow{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.modeBtn{--mc:var(--blue);text-align:left;background:var(--panel);color:var(--text);
+  border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer;position:relative}
+.modeBtn::before{content:"";position:absolute;left:14px;top:0;width:26px;height:3px;
+  border-radius:0 0 3px 3px;background:var(--mc)}
+.modeBtn b{display:block;font-size:15.5px;font-weight:700;margin-top:2px}
+.modeBtn small{display:block;margin-top:3px;color:var(--muted);font-size:12.5px;line-height:1.35}
+.modeBtn:hover{border-color:var(--line2);background:var(--panel2)}
+.modeBtn.on{border-color:var(--blue);background:var(--blue-soft);box-shadow:inset 0 0 0 1px var(--blue)}
+.modeBtn.on b{color:#fff}
+
+main{max-width:1160px;margin:auto;padding:10px 24px 10px}
+.hero{display:grid;grid-template-columns:1.45fr .85fr;gap:22px;align-items:stretch;margin-top:14px}
+.kicker{color:var(--blue);font-weight:700;font-size:12.5px;letter-spacing:.14em;margin:8px 0 10px}
+.hero h2{font-size:40px;line-height:1.12;margin:0 0 12px;font-weight:800;letter-spacing:-.02em}
+.heroText>p{color:var(--muted);font-size:16px;line-height:1.6;margin:0}
+.actions{display:flex;gap:10px;margin:18px 0 6px;flex-wrap:wrap}
+.btn{border:1px solid var(--line2);background:var(--panel2);color:var(--text);
+  padding:12px 20px;border-radius:12px;font-weight:700;cursor:pointer;text-decoration:none;font-size:15px}
+.btn:hover{background:var(--panel3)}
+.btn.primary{background:var(--blue);border-color:var(--blue);color:#fff}
+.btn.primary:hover{background:var(--blue-dark)}
+.btn.profile.on{border-color:var(--blue);background:var(--blue-soft);color:#fff}
+.note{color:var(--dim);font-size:13px;line-height:1.55}
+
+/* Cartão do índice: número grande, barra azul, carimbo discreto */
+.ticket{position:relative;background:var(--panel);border:1px solid var(--line);
+  border-radius:18px;padding:20px 22px;overflow:hidden}
+.ticketTop{display:flex;justify-content:space-between;color:var(--muted);font-weight:700;
+  font-size:12px;letter-spacing:.12em}
+.ticketTop #ticketMode{color:var(--mode)}
+.placar{display:flex;align-items:baseline;gap:8px;margin:6px 0 0}
+.placar strong{font-size:104px;line-height:1;font-weight:800;letter-spacing:-.03em}
+.placarMax{font-size:24px;color:var(--dim);font-weight:600}
+.stamp{position:absolute;right:22px;top:104px;transform:rotate(-6deg);
+  border:2px solid var(--mode);border-radius:8px;color:var(--mode);font-weight:800;
+  font-size:17px;letter-spacing:.1em;padding:4px 12px;background:rgba(14,17,22,.72);pointer-events:none}
+.ticket small{display:block;color:var(--muted);font-size:14px;margin:4px 0 14px}
+.lanes{height:10px;border-radius:99px;background:var(--panel3);overflow:hidden}
+.lanes i{display:block;height:100%;width:0;background:var(--blue);border-radius:99px;transition:width .7s}
+.ticketFoot{margin-top:14px;font-size:10.5px;letter-spacing:.08em;color:var(--dim);font-weight:600}
+
+/* Painéis e linhas tipo lista de treino do Hevy */
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:20px 22px}
+.panel h3{margin:0 0 14px;font-size:17px;font-weight:800;letter-spacing:.02em}
+.sim{margin-top:22px}
+.simForm{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:16px 0}
+.simForm label,.sexField{display:flex;flex-direction:column;gap:7px;color:var(--muted);
+  font-size:12.5px;font-weight:600}
+.simForm input{background:var(--panel2);border:1px solid var(--line);border-radius:10px;
+  color:var(--text);padding:11px 12px;font-size:16px;font-family:inherit;
+  font-variant-numeric:tabular-nums;color-scheme:dark}
+.simForm input:focus{outline:2px solid var(--blue);outline-offset:0;border-color:var(--blue)}
+.sexToggle{display:flex;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:3px}
+.sexToggle button{flex:1;background:transparent;color:var(--muted);border:0;border-radius:7px;
+  padding:9px 8px;font-weight:700;cursor:pointer;font-size:14px}
+.sexToggle button.on{background:var(--blue);color:#fff}
+.simDays{font-size:19px;font-weight:800;color:var(--text);margin:12px 0 4px}
+.simRow{display:flex;justify-content:space-between;gap:16px;align-items:center;
+  padding:13px 0;border-bottom:1px solid var(--line)}
+.simRow:last-child{border-bottom:0}
+.simRow b{color:var(--blue);font-size:15.5px}
+.simRow small{color:var(--muted);line-height:1.5}
+.simRow strong{white-space:nowrap;font-size:14.5px;font-weight:800}
+.simRow.ok strong{color:var(--green)}
+.simRow.warn strong{color:var(--amber)}
+.simRow.unknown strong{color:var(--dim)}
+.simRow.total strong{color:var(--text);font-size:17px}
+.simBar{display:block;height:7px;border-radius:99px;background:var(--panel3);margin-top:9px;max-width:440px;overflow:hidden}
+.simBar i{display:block;height:100%;background:var(--blue);border-radius:99px}
+.simRow.manual{opacity:.9}
+.simRow.manual strong{color:var(--dim);border:1px dashed var(--line2);border-radius:7px;padding:3px 9px;font-size:12px;letter-spacing:.08em}
+.simPoints{margin-top:16px;background:var(--panel2);border:1px solid var(--line);
+  border-radius:14px;padding:15px 17px;line-height:1.6;font-size:15px}
+.simPoints p{margin:0 0 8px}.simPoints p:last-child{margin:0}
+
+.grid{display:grid;gap:16px;margin-top:18px}
+.cards{grid-template-columns:repeat(4,1fr)}
+.two{grid-template-columns:1fr 1fr}
+.cards article{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:17px 18px}
+.cards span{color:var(--muted);font-size:11.5px;font-weight:700;letter-spacing:.1em}
+.cards strong{display:block;font-size:30px;font-weight:800;margin:8px 0 4px;letter-spacing:-.01em}
+.cards small{color:var(--dim);line-height:1.45}
+.light,.ex{display:flex;justify-content:space-between;gap:12px;align-items:center;
+  padding:12px 0;border-bottom:1px solid var(--line)}
+.light:last-child,.ex:last-child{border-bottom:0}
+.light b,.ex b{font-size:15px}
+.ex b{color:var(--blue)}
+.light small,.ex small{color:var(--muted)}
+.light strong,.ex strong{white-space:nowrap;font-weight:800;font-size:15px}
+.signal{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:9px;vertical-align:0}
+.signal.green{background:var(--green)}
+.signal.yellow{background:var(--amber)}
+.signal.red{background:var(--red)}
+.chart{display:flex;align-items:flex-end;gap:7px;height:190px;padding-top:16px;border-bottom:1px solid var(--line)}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;gap:7px;color:var(--dim);font-size:11px}
+.col i{width:100%;min-height:3px;background:var(--blue);border-radius:5px 5px 0 0;opacity:.88}
+.coach p{font-size:15.5px;line-height:1.6;color:var(--text)}
+.coach li{margin:9px 0;color:var(--muted);line-height:1.55}
+footer{color:var(--dim);text-align:center;padding:30px 12px 36px;font-size:13px;line-height:1.65}
+
+@media(max-width:860px){
+  header{padding:12px 16px;flex-wrap:wrap}
+  .brand h1{font-size:21px}.brand p{font-size:12.5px}.badge{display:none}
+  .sign{width:36px;height:36px;border-radius:10px;font-size:19px}
+  .modes{padding:0 16px;margin-top:16px}
+  .countryGroup{grid-template-columns:1fr;gap:7px}
+  .countryLabel{padding-left:2px}
+  .modeRow{grid-template-columns:1fr 1fr}
+  main{padding:8px 16px 6px}
+  .hero,.two{grid-template-columns:1fr}
+  .hero h2{font-size:31px}
+  .cards{grid-template-columns:1fr 1fr}
+  .simForm{grid-template-columns:1fr 1fr}
+  .placar strong{font-size:84px}
+  .stamp{top:88px;font-size:15px;right:16px}
+  .panel{padding:17px}
+}
