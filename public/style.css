@@ -201,3 +201,66 @@ footer a:hover{text-decoration:underline}
   .col{min-width:0}
   .col span{overflow-wrap:break-word;text-align:center}
 }
+
+/* Abas por exercício + calculadora "quanto treinar" */
+.tabsPanel,.calcPanel{margin-top:22px}
+.exTabs{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:thin;
+  -webkit-overflow-scrolling:touch}
+.exTab{flex:0 0 auto;text-align:left;background:var(--panel2);color:var(--text);
+  border:1px solid var(--line);border-radius:12px;padding:10px 14px;cursor:pointer;min-width:0}
+.exTab b{display:block;font-size:14.5px;font-weight:700;white-space:nowrap}
+.exTab small{display:block;margin-top:2px;color:var(--muted);font-size:12px;white-space:nowrap}
+.exTab:hover{border-color:var(--line2);background:var(--panel3)}
+.exTab.on{border-color:var(--blue);background:var(--blue-soft);box-shadow:inset 0 0 0 1px var(--blue)}
+.tabHead{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:6px}
+.tabHead h4{margin:0;font-size:20px;font-weight:800}
+.chip{font-size:12px;font-weight:800;letter-spacing:.06em;border-radius:999px;padding:4px 11px;border:1px solid var(--line2)}
+.chip.ok{color:var(--green);border-color:var(--green)}
+.chip.warn{color:var(--amber);border-color:var(--amber)}
+.chip.nodata,.chip.manual{color:var(--dim);border-style:dashed}
+.tabBar{max-width:100%;margin:12px 0 4px}
+.statGrid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:14px 0}
+.statBox{background:var(--panel2);border:1px solid var(--line);border-radius:14px;padding:13px 15px;min-width:0}
+.statBox span{display:block;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.09em;line-height:1.4}
+.statBox strong{display:block;font-size:21px;font-weight:800;margin:5px 0 3px;overflow-wrap:break-word}
+.statBox small{display:block;color:var(--dim);font-size:12.5px;line-height:1.45}
+.histTitle{font-size:12px;font-weight:700;letter-spacing:.1em;color:var(--dim);margin:16px 0 8px}
+.histChart{display:flex;align-items:flex-end;gap:6px;height:104px;border-bottom:1px solid var(--line);padding-top:8px}
+.histCol{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--dim);font-size:10.5px}
+.histCol i{width:100%;max-width:44px;background:var(--blue);border-radius:5px 5px 0 0;opacity:.88}
+.histList{margin-top:6px}
+.histRow{display:flex;justify-content:space-between;gap:14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.histRow:last-child{border-bottom:0}
+.histRow>span{min-width:0;overflow-wrap:break-word}
+.histRow small{color:var(--muted);line-height:1.5}
+.histRow strong{text-align:right;font-weight:800;font-size:14.5px;min-width:0}
+.tabCoach{margin-top:14px}
+.calcForm{grid-template-columns:repeat(4,1fr)}
+.calcAlert{background:rgba(245,184,61,.12);border:1px solid var(--amber);color:var(--text);
+  border-radius:14px;padding:13px 16px;line-height:1.6;font-size:14.5px}
+.calcOk{background:rgba(47,191,113,.12);border:1px solid var(--green);color:var(--text);
+  border-radius:14px;padding:13px 16px;line-height:1.6;font-size:14.5px}
+@media(max-width:860px){
+  .statGrid{grid-template-columns:1fr 1fr}
+  .calcForm{grid-template-columns:1fr 1fr}
+}
+@media(max-width:640px){
+  .tabsPanel{order:3}
+  .sim{order:4}
+  .calcPanel{order:5}
+  .grid.cards{order:6}
+  .grid.two{order:7}
+  .privacy{order:8}
+  footer{order:9}
+  .tabsPanel,.calcPanel{width:calc(100% - 32px);margin-left:auto;margin-right:auto}
+  .statGrid{grid-template-columns:1fr 1fr;gap:10px}
+  .statBox{padding:11px 12px}
+  .statBox strong{font-size:18px}
+  .calcForm{grid-template-columns:1fr 1fr}
+  .histChart{gap:4px}
+  .histRow{gap:10px}
+  .histRow strong{font-size:13.5px}
+}
+@media(max-width:640px){
+  .histCol:nth-child(even) span{visibility:hidden}
+}

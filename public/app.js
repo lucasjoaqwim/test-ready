@@ -2,7 +2,7 @@ const $=id=>document.getElementById(id);
 const DAY=86400000, WEEK=7*DAY;
 // Nome do app num lugar só — trocar aqui muda título, cabeçalho e carimbo.
 const APP_NAME={pt:'Pronto pra Prova',en:'Test Ready',es:'Listo para la Prueba'};
-let LANG='pt', MODE='taf', CURRENT=null, SEX='male';
+let LANG='pt', MODE='taf', CURRENT=null, SEX='male', TAB_KEY=null;
 const PROVA_MODES=['taf','fbi','cooper','aft','marines','espanha','portugal'];
 let SIM_DATE=new Date(Date.now()+45*DAY).toISOString().slice(0,10);
 const LOCALES={pt:'pt-BR',en:'en-US',es:'es-ES'};
@@ -198,21 +198,27 @@ function catOf(title){
 function analyze(workouts){
  const ws=workouts.map(w=>({...w,date:new Date(w.start_time||w.startTime||w.created_at)})).filter(w=>!isNaN(w.date)).sort((a,b)=>b.date-a.date);
  const now=Date.now();
- const weeks=Array.from({length:12},(_,i)=>({label:`S-${11-i}`,count:0,volume:0,runDist:0}));
+ const weeks=Array.from({length:12},(_,i)=>({label:`S-${11-i}`,count:0,volume:0,runDist:0,runSessions:0}));
  const exMap=new Map();
  const best={pull:0,push:0,sit:0,bench:0,squat:0,dead:0,run12:0,runDist:0,plank:0,hang:0,sprint300:0};const runSets=[];
+ // Histórico por categoria (melhor marca de cada treino) — alimenta as abas por exercício.
+ const hist={pull:[],push:[],sit:[],bench:[],squat:[],dead:[],plank:[],hang:[],sprint300:[],run12:[],runDist:[]};
  let runSessions=0,runSessions8=0;
- for(const w of ws){const age=Math.floor((now-w.date)/WEEK);let vol=0,runDistW=0,hasRun=false;
+ for(const w of ws){const age=Math.floor((now-w.date)/WEEK);let vol=0,runDistW=0,hasRun=false;const agg={};
   for(const e of w.exercises||[]){const title=e.title||e.name||'Exercício';const cat=catOf(title);
    let bestReps=0,bestKg=0,bestDist=0,bestDur=0;
    for(const s of e.sets||[]){const kg=+s.weight_kg||+s.weightKg||0,reps=+s.reps||0;
     const dist=+s.distance_meters||+s.distanceMeters||0, dur=+s.duration_seconds||+s.durationSeconds||0;
     vol+=kg*reps;bestReps=Math.max(bestReps,reps);bestKg=Math.max(bestKg,kg);bestDist=Math.max(bestDist,dist);bestDur=Math.max(bestDur,dur);
-    if(cat==='run'&&dist>0&&dur>0)runSets.push({dist,dur});
-    if(cat==='sprint'&&dist>=250&&dist<=350&&dur>0)best.sprint300=best.sprint300?Math.min(best.sprint300,dur*300/dist):dur*300/dist;
-    if(cat==='run'&&dist>0){hasRun=true;runDistW+=dist;best.runDist=Math.max(best.runDist,dist);
+    if(['pull','push','sit'].includes(cat)&&reps>0)agg[cat]=Math.max(agg[cat]||0,reps);
+    if(['bench','squat','dead'].includes(cat)&&kg>0)agg[cat]=Math.max(agg[cat]||0,kg);
+    if(['plank','hang'].includes(cat)&&dur>0)agg[cat]=Math.max(agg[cat]||0,dur);
+    if(cat==='run'&&dist>0&&dur>0)runSets.push({dist,dur,date:w.date});
+    if(cat==='sprint'&&dist>=250&&dist<=350&&dur>0){best.sprint300=best.sprint300?Math.min(best.sprint300,dur*300/dist):dur*300/dist;
+     const norm=dur*300/dist;agg.sprint300=agg.sprint300?Math.min(agg.sprint300,norm):norm}
+    if(cat==='run'&&dist>0){hasRun=true;runDistW+=dist;best.runDist=Math.max(best.runDist,dist);agg.runDist=Math.max(agg.runDist||0,dist);
      // TAF é corrida de 12 min: só conta série curta (ou sem duração registrada).
-     if(!dur||dur<=780)best.run12=Math.max(best.run12,dist);}}
+     if(!dur||dur<=780){best.run12=Math.max(best.run12,dist);agg.run12=Math.max(agg.run12||0,dist)}}}
    if(cat==='pull')best.pull=Math.max(best.pull,bestReps);
    if(cat==='push')best.push=Math.max(best.push,bestReps);
    if(cat==='sit')best.sit=Math.max(best.sit,bestReps);
@@ -224,14 +230,16 @@ function analyze(workouts){
    const cur=exMap.get(title)||{title,cat,sessions:0,best:0,bestKg:0,bestDist:0,bestDur:0,last:w.date};
    cur.sessions++;cur.best=Math.max(cur.best,bestReps);cur.bestKg=Math.max(cur.bestKg,bestKg);cur.bestDist=Math.max(cur.bestDist,bestDist);cur.bestDur=cat==='sprint'?(cur.bestDur?Math.min(cur.bestDur,bestDur):bestDur):Math.max(cur.bestDur,bestDur);
    if(w.date>cur.last)cur.last=w.date;exMap.set(title,cur);}
+  for(const [k,v] of Object.entries(agg))if(v>0)hist[k].push({date:w.date,value:v});
   if(hasRun){runSessions++;if(age>=0&&age<8)runSessions8++}
-  if(age>=0&&age<12){weeks[11-age].count++;weeks[11-age].volume+=vol;weeks[11-age].runDist+=runDistW}}
+  if(age>=0&&age<12){weeks[11-age].count++;weeks[11-age].volume+=vol;weeks[11-age].runDist+=runDistW;if(hasRun)weeks[11-age].runSessions++}}
  const last8=weeks.slice(4);const sessions8=last8.reduce((a,w)=>a+w.count,0);
  const volNow=weeks.slice(-2).reduce((a,w)=>a+w.volume,0)/2, volBefore=weeks.slice(-6,-2).reduce((a,w)=>a+w.volume,0)/4;
  const trend=volBefore?Math.round((volNow/volBefore-1)*100):0;
  const daysSince=ws[0]?Math.floor((now-ws[0].date)/DAY):999;
  const recency=daysSince<=3?100:daysSince<=7?70:daysSince<=14?40:10;
- return{ws,weeks,last8,sessions8,volNow,trend,daysSince,recency,best,runSets,runSessions,runSessions8,
+ for(const k of Object.keys(hist))hist[k].sort((x,y)=>x.date-y.date);
+ return{ws,weeks,last8,sessions8,volNow,trend,daysSince,recency,best,runSets,runSessions,runSessions8,hist,
   exercises:[...exMap.values()]};
 }
 const consistencyPct=(a,goal)=>Math.min(100,Math.round(a.sessions8/(8*goal)*100));
@@ -243,7 +251,7 @@ function streakOf(a,goal){let s=0;for(let i=a.weeks.length-1;i>=0;i--){if(a.week
 // ---------- Itens avaliados de cada modo ----------
 function modeItems(a){
  const T=TARGETS[MODE],b=a.best;
- const item=(key,name,cur,target,unit,step,stepLabel,extra={})=>({key,name,cur,target,unit,step,stepLabel,hasData:cur>0,...extra});
+ const item=(key,name,cur,target,unit,step,stepLabel,extra={})=>({key,name,cur,target,unit,step,stepLabel,hasData:cur>0,src:key,...extra});
  const cfg=MODES[MODE];
  if(cfg.items)return cfg.items.map(d=>{
   let cur=0;
@@ -251,11 +259,11 @@ function modeItems(a){
   else if(d.src==='pullHang')cur=SEX==='male'?b.pull:b.hang;
   else cur=b[d.src]||0;
   return item(d.key,d.name[LANG],cur,T[d.key],d.key==='pullHang'?(SEX==='male'?'':'s'):d.unit,
-   d.key==='pullHang'&&SEX!=='male'?5:d.step,d.stepLabel[LANG],{kind:d.kind});});
+   d.key==='pullHang'&&SEX!=='male'?5:d.step,d.stepLabel[LANG],{kind:d.kind,src:d.src});});
  if(MODE==='taf')return[
   item('pull',t('Barra fixa','Pull-ups','Dominadas'),b.pull,T.pull,'',1,t('+1 barra','+1 pull-up','+1 dominada')),
   item('sit',t('Abdominal','Sit-ups','Abdominales'),b.sit,T.sit,'',5,t('+5 abdominais','+5 sit-ups','+5 abdominales')),
-  item('run',t('Corrida 12 min','12-min run','Carrera 12 min'),b.run12,T.run,'m',100,t('+100m de corrida','+100m run','+100 m de carrera'))];
+  item('run',t('Corrida 12 min','12-min run','Carrera 12 min'),b.run12,T.run,'m',100,t('+100m de corrida','+100m run','+100 m de carrera'),{src:'run12'})];
  if(MODE==='forca')return[
   item('bench',t('Supino','Bench press','Press de banca'),b.bench,T.bench,' kg',2.5,t('+2,5 kg no supino','+2.5 kg bench','+2,5 kg en press de banca')),
   item('squat',t('Agachamento','Squat','Sentadilla'),b.squat,T.squat,' kg',2.5,t('+2,5 kg no agachamento','+2.5 kg squat','+2,5 kg en sentadilla')),
@@ -345,13 +353,275 @@ function labelText(){
  if(p.startsWith('connected:'))return t('conectado como ','connected as ','conectado como ')+p.slice(10);
  return t('demonstração com dados de exemplo','demo with sample data','demostración con datos de ejemplo');
 }
+// ---------- Abas por exercício + calculadora "quanto treinar" ----------
+// As DATAS dos treinos entram nos cálculos: data da melhor marca, último treino
+// do exercício, tendência semanal (regressão das marcas com data), projeção até
+// a prova e recência pesando no índice (marca antiga vale menos, à mostra).
+const fmtDate=d=>d?new Intl.DateTimeFormat(LOCALES[LANG],{day:'2-digit',month:'short',year:'numeric'}).format(d):'—';
+const daysAgo=d=>d?Math.max(0,Math.floor((Date.now()-d)/DAY)):null;
+const agoTxt=d=>{const n=daysAgo(d);return n===null?'':n===0?t('hoje','today','hoy'):n===1?t('ontem','yesterday','ayer'):t(`há ${n} dias`,`${n} days ago`,`hace ${n} días`)};
+function itemHistory(a,it){
+ if(!a)return[];
+ if(['weeksHit','streak','avg'].includes(it.key))
+  return a.weeks.map((w,i)=>({date:new Date(Date.now()-(11-i)*WEEK),value:w.count,label:w.label}));
+ if(it.key==='runSessions')
+  return a.weeks.map((w,i)=>({date:new Date(Date.now()-(11-i)*WEEK),value:w.runSessions||0,label:w.label}));
+ if(it.src&&it.src.startsWith('runTime:')){
+  const target=+it.src.slice(8),byDay=new Map();
+  for(const r of a.runSets||[]){if(r.dist>=target*.9&&r.date){
+   const est=r.dur*target/r.dist,key=r.date.toISOString().slice(0,10);
+   const cur=byDay.get(key);if(!cur||est<cur.value)byDay.set(key,{date:r.date,value:Math.round(est)});}}
+  return[...byDay.values()].sort((x,y)=>x.date-y.date);}
+ const src=it.key==='pullHang'?(SEX==='male'?'pull':'hang'):it.src;
+ return((a.hist&&a.hist[src])||[]).filter(h=>h.value>0);
+}
+function trendOf(hist){
+ if(!hist||hist.length<3)return null;
+ const t0=hist[0].date.getTime();
+ const xs=hist.map(h=>(h.date-t0)/WEEK),ys=hist.map(h=>h.value);
+ const mx=xs.reduce((s,x)=>s+x,0)/xs.length,my=ys.reduce((s,y)=>s+y,0)/ys.length;
+ let num=0,den=0;for(let i=0;i<xs.length;i++){num+=(xs[i]-mx)*(ys[i]-my);den+=(xs[i]-mx)**2}
+ if(!den)return null;
+ return{slope:num/den,weeks:Math.max(1,Math.round(xs[xs.length-1])),points:hist.length};
+}
+// Recência: melhor marca de até 28 dias vale 100% no índice; depois cai em degraus.
+function recencyFactor(it){
+ const n=daysAgo(it.bestDate);if(n===null)return 1;
+ return n<=28?1:n<=56?.95:n<=84?.90:.85;
+}
+function effectiveCur(it){const f=recencyFactor(it);return it.kind==='time'?it.cur/f:it.cur*f}
+function effectivePct(it){return it.kind==='time'?(it.cur?Math.min(100,it.target/effectiveCur(it)*100):0)
+ :Math.min(100,effectiveCur(it)/it.target*100)}
+function enrichItems(a,items){
+ for(const it of items){
+  const hist=itemHistory(a,it);it.hist=hist;
+  if(hist.length){
+   const bestEntry=it.kind==='time'?hist.reduce((m,h)=>h.value<m.value?h:m,hist[0])
+    :hist.reduce((m,h)=>h.value>m.value?h:m,hist[0]);
+   it.bestDate=bestEntry.date;it.lastDate=hist[hist.length-1].date;
+  }else{it.bestDate=null;it.lastDate=null}
+  it.trend=trendOf(hist);
+ }
+ return items;
+}
+const HOW_TO=()=>({
+ pull:t('Registre no Hevy um exercício de barra fixa (ex.: “Barra fixa (Pull Up)”) com as repetições de cada série.','Log a pull-up exercise in Hevy (e.g. “Pull Up”) with the reps of each set.','Registra en Hevy un ejercicio de dominadas (ej.: «Dominadas (Pull Up)») con las repeticiones de cada serie.'),
+ push:t('Registre no Hevy um exercício de flexão (ex.: “Flexão (Push Up)”) com as repetições de cada série.','Log a push-up exercise in Hevy (e.g. “Push Up”) with the reps of each set.','Registra en Hevy un ejercicio de flexiones (ej.: «Flexiones (Push Up)») con las repeticiones de cada serie.'),
+ sit:t('Registre no Hevy um abdominal (ex.: “Abdominal remador”) com as repetições de cada série.','Log a sit-up exercise in Hevy (e.g. “Sit Up”) with the reps of each set.','Registra en Hevy un abdominal (ej.: «Abdominales») con las repeticiones de cada serie.'),
+ bench:t('Registre no Hevy o supino com a carga (kg) de cada série.','Log bench press in Hevy with the load (kg) of each set.','Registra en Hevy el press de banca con la carga (kg) de cada serie.'),
+ squat:t('Registre no Hevy o agachamento com a carga (kg) de cada série.','Log squats in Hevy with the load (kg) of each set.','Registra en Hevy la sentadilla con la carga (kg) de cada serie.'),
+ dead:t('Registre no Hevy o levantamento terra com a carga (kg) de cada série.','Log deadlifts in Hevy with the load (kg) of each set.','Registra en Hevy el peso muerto con la carga (kg) de cada serie.'),
+ plank:t('Registre no Hevy a prancha (Plank) com a duração de cada série.','Log plank in Hevy with the duration of each set.','Registra en Hevy la plancha (Plank) con la duración de cada serie.'),
+ pullHang:t('Registre no Hevy barra fixa (repetições) ou suspensão na barra (Dead Hang, com duração).','Log pull-ups (reps) or dead hang (duration) in Hevy.','Registra en Hevy dominadas (repeticiones) o suspensión en barra (Dead Hang, con duración).'),
+ sprint300:t('Registre no Hevy um sprint de 300 m com distância e tempo.','Log a 300 m sprint in Hevy with distance and time.','Registra en Hevy un sprint de 300 m con distancia y tiempo.'),
+ run:t('Registre no Hevy uma corrida com distância e duração (a de 12 min conta pro TAF).','Log a run in Hevy with distance and duration (the 12-min one counts for TAF).','Registra en Hevy una carrera con distancia y duración (la de 12 min cuenta para el TAF).'),
+ runDist:t('Registre no Hevy suas corridas com distância e duração.','Log your runs in Hevy with distance and duration.','Registra en Hevy tus carreras con distancia y duración.'),
+ runSessions:t('Registre suas corridas no Hevy — cada treino com corrida conta como sessão.','Log your runs in Hevy — each workout with a run counts as a session.','Registra tus carreras en Hevy: cada entrenamiento con carrera cuenta como sesión.'),
+ weeksHit:t('Registre seus treinos no Hevy — as semanas são contadas pelas datas dos treinos.','Log your workouts in Hevy — weeks are counted from workout dates.','Registra tus entrenamientos en Hevy: las semanas se cuentan por las fechas.'),
+ streak:t('Registre seus treinos no Hevy — a sequência é contada pelas datas dos treinos.','Log your workouts in Hevy — the streak is counted from workout dates.','Registra tus entrenamientos en Hevy: la racha se cuenta por las fechas.'),
+ avg:t('Registre seus treinos no Hevy — a média é contada pelas datas dos treinos.','Log your workouts in Hevy — the average is counted from workout dates.','Registra tus entrenamientos en Hevy: la media se cuenta por las fechas.'),
+});
+function howTo(it){
+ const map=HOW_TO();
+ if(map[it.key])return map[it.key];
+ if(it.src&&it.src.startsWith('runTime:'))return t('Registre no Hevy uma corrida com distância e duração perto da distância da prova — o app estima seu tempo nela.','Log a run in Hevy with distance and duration near the test distance — the app estimates your time for it.','Registra en Hevy una carrera con distancia y duración cerca de la distancia de la prueba: la app estima tu tiempo en ella.');
+ return t('Registre este exercício no Hevy para o app enxergar suas marcas.','Log this exercise in Hevy so the app can see your marks.','Registra este ejercicio en Hevy para que la app vea tus marcas.');
+}
+function statBox(label,value,sub=''){return`<div class="statBox"><span>${label}</span><strong>${value}</strong>${sub?`<small>${sub}</small>`:''}</div>`}
+function renderTabs(a,items){
+ enrichItems(a,items);
+ const manual=(MODES[MODE].manual||[]).map((m,i)=>({key:'manual-'+i,manual:true,name:m.name[LANG],ref:m.ref[LANG]}));
+ const all=[...items,...manual];
+ if(!all.some(x=>x.key===TAB_KEY))TAB_KEY=all[0]?.key;
+ $('tabsTitle').textContent=PROVA_MODES.includes(MODE)
+  ?t('EXERCÍCIOS DA PROVA · UM POR ABA','TEST EXERCISES · ONE PER TAB','EJERCICIOS DE LA PRUEBA · UNO POR PESTAÑA')
+  :t('ITENS DO MODO · UM POR ABA','MODE ITEMS · ONE PER TAB','ÍTEMS DEL MODO · UNO POR PESTAÑA');
+ $('tabsNote').textContent=t('Toque num exercício para ver melhor marca (com a data), meta, tendência pelas datas dos treinos, projeção até a prova e o próximo treino focado nele.',
+  'Tap an exercise to see your best mark (with its date), target, trend from workout dates, projection to test day and the next focused session.',
+  'Toca un ejercicio para ver tu mejor marca (con la fecha), objetivo, tendencia según las fechas, proyección hasta la prueba y la próxima sesión enfocada en él.');
+ $('exTabs').innerHTML=all.map(x=>{
+  const st=x.manual?t('MANUAL','MANUAL','MANUAL'):!x.hasData?t('SEM DADOS','NO DATA','SIN DATOS')
+   :(x.kind==='time'?x.cur<=x.target:x.cur>=x.target)?'✓ '+fmtVal(x,x.cur):fmtVal(x,x.cur);
+  return`<button type="button" role="tab" aria-selected="${x.key===TAB_KEY}" class="exTab${x.key===TAB_KEY?' on':''}" data-tab="${x.key}"><b>${x.name}</b><small>${st}</small></button>`;
+ }).join('');
+ document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{
+  TAB_KEY=b.dataset.tab;
+  if(CURRENT)renderTabs(CURRENT.a,modeItems(CURRENT.a));else renderTabs(analyze([]),modeItems(analyze([])));
+ });
+ const sel=all.find(x=>x.key===TAB_KEY);if(!sel){$('tabDetail').innerHTML='';return}
+ if(sel.manual){
+  $('tabDetail').innerHTML=`<div class="tabHead"><h4>${sel.name}</h4><span class="chip manual">${t('MANUAL · AUTODECLARADO','MANUAL · SELF-REPORTED','MANUAL · AUTODECLARADO')}</span></div>
+   <p class="note">${sel.ref}</p>
+   <p>${t('O Hevy não mede este item, então ele fica fora da pontuação e do índice — o app não finge uma medição que não existe. Treine o item fora do app, cronometre um simulado e compare com a referência acima.',
+    'Hevy cannot measure this item, so it stays out of the score and the index — the app never fakes a measurement. Train it outside the app, time a mock attempt and compare with the reference above.',
+    'Hevy no mide este ítem, así que queda fuera de la puntuación y del índice: la app no finge una medición. Entrénalo fuera de la app, cronometra un simulacro y compáralo con la referencia de arriba.')}</p>
+   <p class="note"><b>${t('Próximo treino focado','Next focused session','Próxima sesión enfocada')}:</b> ${t('simulado cronometrado do item, 3–5 tentativas com pausa completa, 1x por semana.','timed mock of the item, 3–5 attempts with full rest, once a week.','simulacro cronometrado del ítem, 3–5 intentos con pausa completa, 1 vez por semana.')}</p>`;
+  return;
+ }
+ const it=sel,days=SIM_DATE?Math.ceil((new Date(SIM_DATE+'T12:00:00')-Date.now())/DAY):null;
+ const weeksLeft=days&&days>0?days/7:null;
+ const gap=it.kind==='time'?it.cur-it.target:it.target-it.cur;
+ const pct=Math.round(pctOf(it)),effPct=Math.round(effectivePct(it)),f=recencyFactor(it);
+ const scored=items.filter(x=>x.hasData);
+ const gain=(it.hasData&&gap>0&&scored.length)
+  ?(((it.kind==='time'?Math.min(100,it.target/Math.max(1,it.cur-it.step)*100)
+     :Math.min(100,(it.cur+it.step)/it.target*100))-pctOf(it))/scored.length):null;
+ const pace=(it.hasData&&gap>0&&weeksLeft&&!it.noPace)
+  ?`${it.kind==='time'?'−':'+'}${fmt(Math.ceil(gap/weeksLeft*10)/10,it.unit)}/${t('semana','week','semana')}`
+  :gap<=0&&it.hasData?t('meta batida — manter','target hit — maintain','objetivo cumplido: mantener'):'—';
+ // Tendência real (regressão das marcas com data) e projeção até a prova.
+ let trendTxt='—',projTxt='—';
+ if(it.trend){
+  const s=it.trend.slope,unit=it.kind==='time'?'s':it.unit;
+  trendTxt=`${s>0?'+':''}${fmt(Math.round(s*10)/10,unit)}/${t('semana','week','semana')}`;
+  if(weeksLeft&&it.hasData){
+   const proj=it.kind==='time'?Math.max(1,it.cur+s*weeksLeft):Math.max(0,it.cur+s*weeksLeft);
+   const hits=it.kind==='time'?proj<=it.target:proj>=it.target;
+   projTxt=`${fmtVal(it,Math.round(proj*10)/10)} ${hits?'✓':''}`;
+  }
+ }
+ const hist=(it.hist||[]).slice(-12);
+ const maxV=Math.max(...hist.map(h=>h.value),1),minV=Math.min(...hist.map(h=>h.value),maxV);
+ const bars=hist.map(h=>{
+  const rel=it.kind==='time'?(maxV===minV?1:(maxV-h.value)/(maxV-minV||1)*.8+.2):h.value/maxV;
+  return`<div class="histCol" title="${fmtDate(h.date)} · ${fmtVal(it,h.value)}"><i style="height:${Math.max(8,rel*72)}px"></i><span>${h.date?new Intl.DateTimeFormat(LOCALES[LANG],{day:'2-digit',month:'2-digit'}).format(h.date):''}</span></div>`;
+ }).join('');
+ const recent=[...(it.hist||[])].slice(-5).reverse().map(h=>
+  `<div class="histRow"><span>${fmtDate(h.date)} <small>(${agoTxt(h.date)})</small></span><strong>${fmtVal(it,h.value)}</strong></div>`).join('');
+ const chip=!it.hasData?`<span class="chip nodata">${t('SEM DADOS','NO DATA','SIN DATOS')}</span>`
+  :gap<=0?`<span class="chip ok">✓ ${t('BATE A META','TARGET HIT','OBJETIVO CUMPLIDO')}</span>`
+  :`<span class="chip warn">${t('FALTAM','NEED','FALTAN')} ${it.kind==='time'?fmt(gap,'s'):fmt(gap,it.unit)}</span>`;
+ $('tabDetail').innerHTML=`
+  <div class="tabHead"><h4>${it.name}</h4>${chip}</div>
+  ${it.hasData?`<div class="simBar tabBar"><i style="width:${pct}%"></i></div>
+  <div class="statGrid">
+   ${statBox(t('MELHOR MARCA','BEST MARK','MEJOR MARCA'),fmtVal(it,it.cur),it.bestDate?fmtDate(it.bestDate)+' · '+agoTxt(it.bestDate):'')}
+   ${statBox(t('META','TARGET','OBJETIVO'),fmtVal(it,it.target),pct+'% '+t('da meta','of target','del objetivo'))}
+   ${statBox(t('FALTA','GAP','FALTA'),gap>0?(it.kind==='time'?fmt(gap,'s'):fmt(gap,it.unit)):'0',t('ritmo necessário','required pace','ritmo necesario')+': '+pace)}
+   ${statBox(t('ÚLTIMO TREINO DESTE EXERCÍCIO','LAST SESSION OF THIS EXERCISE','ÚLTIMA SESIÓN DE ESTE EJERCICIO'),it.lastDate?fmtDate(it.lastDate):'—',it.lastDate?agoTxt(it.lastDate):'')}
+   ${statBox(t('TENDÊNCIA (DATAS REAIS)','TREND (REAL DATES)','TENDENCIA (FECHAS REALES)'),trendTxt,it.trend?t(`regressão de ${it.trend.points} marcas em ${it.trend.weeks} sem.`,`regression of ${it.trend.points} marks over ${it.trend.weeks} wks`,`regresión de ${it.trend.points} marcas en ${it.trend.weeks} sem.`):t('poucas marcas para tendência','too few marks for a trend','pocas marcas para tendencia'))}
+   ${statBox(t('PROJEÇÃO NO DIA DA PROVA','PROJECTION ON TEST DAY','PROYECCIÓN EL DÍA DE LA PRUEBA'),projTxt,weeksLeft?t(`mantendo a tendência por ${fmt(Math.round(weeksLeft*10)/10)} sem.`,`keeping the trend for ${fmt(Math.round(weeksLeft*10)/10)} wks`,`manteniendo la tendencia por ${fmt(Math.round(weeksLeft*10)/10)} sem.`):'')}
+   ${statBox(t('PONTOS NESTE ITEM','POINTS ON THIS ITEM','PUNTOS EN ESTE ÍTEM'),pct+'/100',gain!==null?`${it.stepLabel} ≈ +${gain.toFixed(1)} ${t('pontos no total','total points','puntos en el total')}`:t('próximo ponto: manter','next point: maintain','próximo punto: mantener'))}
+   ${statBox(t('RECÊNCIA NO ÍNDICE','RECENCY IN THE INDEX','RECENCIA EN EL ÍNDICE'),Math.round(f*100)+'%',f<1?t(`marca de ${agoTxt(it.bestDate)}: vale ${effPct}/100 no índice, não ${pct}`,`mark from ${agoTxt(it.bestDate)}: counts as ${effPct}/100 in the index, not ${pct}`,`marca de ${agoTxt(it.bestDate)}: vale ${effPct}/100 en el índice, no ${pct}`):t('marca recente: vale cheia no índice','recent mark: counts in full in the index','marca reciente: vale completa en el índice'))}
+  </div>
+  ${hist.length?`<p class="histTitle">${t('HISTÓRICO RECENTE (MELHOR MARCA DE CADA TREINO)','RECENT HISTORY (BEST MARK OF EACH WORKOUT)','HISTORIAL RECIENTE (MEJOR MARCA DE CADA ENTRENAMIENTO)')}</p>
+  <div class="histChart">${bars}</div><div class="histList">${recent}</div>`:''}`
+  :`<p>${t('Sem dados registrados deste exercício — o app não finge que você é ruim nisso, só não enxerga marca nenhuma ainda.',
+     'No recorded data for this exercise — the app does not pretend you are bad at it, it just cannot see any mark yet.',
+     'Sin datos registrados de este ejercicio: la app no finge que seas malo en esto, solo que aún no ve ninguna marca.')}</p>
+    <p class="note"><b>${t('Como registrar no Hevy','How to log it in Hevy','Cómo registrarlo en Hevy')}:</b> ${howTo(it)}</p>
+    <div class="statGrid">${statBox(t('META','TARGET','OBJETIVO'),fmtVal(it,it.target))}</div>`}
+  <p class="note tabCoach"><b>${t('Próximo treino focado','Next focused session','Próxima sesión enfocada')}:</b> ${(COACH_TIP()[it.key]||t('Sessão curta e técnica deste exercício, registrando tudo no Hevy.','Short technical session of this exercise, logging everything in Hevy.','Sesión corta y técnica de este ejercicio, registrando todo en Hevy.'))}</p>`;
+}
+
+// ---------- Calculadora "quanto treinar" ----------
+let CALC={weight:75,height:175,age:25,days:4};
+try{const saved=JSON.parse(localStorage.getItem('pp-calc')||'null');if(saved)CALC={...CALC,...saved}}catch(e){}
+function saveCalc(){try{localStorage.setItem('pp-calc',JSON.stringify(CALC))}catch(e){}}
+function weeklyVolume(it,sessions){
+ const ageF=CALC.age>=45,bmi=CALC.weight/((CALC.height/100)**2),heavy=bmi>=30;
+ const base=it.hasData?it.cur:it.target*.5;
+ if(it.key==='sprint300')return t('1x/semana · 6×60 m velocidade máxima, pausa completa','1x/week · 6×60 m max speed, full rest','1 vez/semana · 6×60 m velocidad máxima, pausa completa');
+ if(it.src&&it.src.startsWith('runTime:')){
+  const km=+it.src.slice(8)/1000;let vol=km*4*(heavy?.8:1)*(ageF?.85:1);
+  return `${fmt(Math.round(vol*10)/10)} km/${t('semana','week','semana')} ${t('de corrida (fácil + 1 sessão no ritmo da prova)','of running (easy + 1 race-pace session)','de carrera (suave + 1 sesión a ritmo de prueba)')}`;}
+ if(it.key==='run'||it.key==='runDist'){
+  let vol=it.target/1000*4*(heavy?.8:1)*(ageF?.85:1);
+  return `${fmt(Math.round(vol*10)/10)} km/${t('semana','week','semana')} ${t('de corrida (fácil + intervalado)','of running (easy + intervals)','de carrera (suave + intervalos)')}`;}
+ if(['bench','squat','dead'].includes(it.key))
+  return `2x/${t('semana','week','semana')} · 4×5 @ ${fmt(Math.round(base*.75/2.5)*2.5,' kg')} (75% ${t('da melhor marca','of best mark','de la mejor marca')})`;
+ if(it.key==='runSessions')return t('2–3 corridas curtas/semana, frequência antes de distância','2–3 short runs/week, frequency before distance','2–3 carreras cortas/semana, frecuencia antes que distancia');
+ if(['weeksHit','streak','avg'].includes(it.key))
+  return `${sessions}x/${t('semana','week','semana')} ${t('em dias fixos na agenda','on fixed days in your calendar','en días fijos en tu agenda')}`;
+ const freq=Math.min(sessions,(ageF||heavy)&&['pull','push'].includes(it.key)?2:3);
+ const perSet=Math.max(1,Math.round(base*.6));
+ const unit=it.key==='plank'||(it.key==='pullHang'&&SEX!=='male')?'s':' reps';
+ return `${freq}x/${t('semana','week','semana')} · 4×${perSet}${unit} ≈ ${freq*4*perSet}${unit}/${t('semana','week','semana')}${it.hasData?'':' ('+t('estimativa sem marca registrada','estimate without a recorded mark','estimación sin marca registrada')+')'}`;
+}
+function renderCalc(a,items){
+ enrichItems(a,items);
+ $('calcTitle').textContent=t('QUANTO TREINAR','HOW MUCH TO TRAIN','CUÁNTO ENTRENAR');
+ $('calcNote').textContent=t('Este app só pede ao Hevy a permissão de treinos (read-workout). Peso exigiria uma permissão extra de medidas corporais, e altura/idade a API do Hevy não compartilha — por isso você informa uma vez aqui e fica salvo neste aparelho. Sexo e data da prova vêm do simulador acima; nível atual vem das suas melhores marcas.',
+  'This app only asks Hevy for the workout permission (read-workout). Weight would need an extra body-measurement permission, and Hevy\'s API does not share height/age — so you enter them once here and they stay saved on this device. Sex and test date come from the simulator above; current level comes from your best marks.',
+  'Esta app solo pide a Hevy el permiso de entrenamientos (read-workout). El peso exigiría un permiso extra de medidas corporales, y la API de Hevy no comparte altura/edad: por eso los informas una vez aquí y quedan guardados en este dispositivo. El sexo y la fecha vienen del simulador de arriba; el nivel actual, de tus mejores marcas.');
+ const bmi=CALC.weight/((CALC.height/100)**2);
+ const bmiBand=bmi<18.5?t('abaixo do peso','underweight','bajo peso'):bmi<25?t('faixa saudável','healthy range','rango saludable'):bmi<30?t('sobrepeso','overweight','sobrepeso'):t('obesidade','obesity','obesidad');
+ const days=SIM_DATE?Math.ceil((new Date(SIM_DATE+'T12:00:00')-Date.now())/DAY):null;
+ const weeksLeft=days&&days>0?days/7:null;
+ const scored=items.filter(it=>it.hasData);
+ const perf=scored.length?scored.reduce((s,it)=>s+pctOf(it),0)/scored.length:0;
+ // Frequência real recente pelas datas: ponto de partida, sem salto brusco.
+ const recentFreq=a?a.weeks.slice(-4).reduce((s,w)=>s+w.count,0)/4:0;
+ const freq8=a?a.sessions8/8:0;
+ let ideal=perf>=95?3:perf>=50?4:3;
+ if(CALC.age>=45)ideal=Math.min(ideal,4);
+ let sessions=Math.max(2,Math.min(CALC.days,ideal));
+ if(recentFreq>0)sessions=Math.max(2,Math.min(sessions,Math.ceil(recentFreq)+1,CALC.days));
+ const duration=Math.min(75,40+items.length*8+(perf<75?10:0));
+ const runProg=bmi>=30||CALC.age>=40?5:10;
+ // Ritmo necessário x progressão segura: alerta honesto se apertado demais.
+ const tight=[];
+ if(weeksLeft)for(const it of scored){
+  const gap=it.kind==='time'?it.cur-it.target:it.target-it.cur;if(gap<=0||it.noPace)continue;
+  const perWeek=gap/weeksLeft;
+  const safe=it.kind==='time'?it.cur*.015
+   :['bench','squat','dead'].includes(it.key)?2.5
+   :it.key==='run'||it.key==='runDist'?Math.max(100,it.cur*.10)
+   :it.key==='plank'||(it.key==='pullHang'&&SEX!=='male')?10:2;
+  if(perWeek>safe)tight.push(it.name);
+ }
+ const paceRows=scored.map(it=>{
+  const gap=it.kind==='time'?it.cur-it.target:it.target-it.cur;
+  const pace=gap>0&&weeksLeft&&!it.noPace?`${it.kind==='time'?'−':'+'}${fmt(Math.round(gap/weeksLeft*10)/10,it.unit)}/${t('semana','week','semana')}`
+   :gap<=0?t('meta batida','target hit','objetivo cumplido'):'—';
+  const trend=it.trend?`${it.trend.slope>0?'+':''}${fmt(Math.round(it.trend.slope*10)/10,it.kind==='time'?'s':it.unit)}/${t('sem','wk','sem')}`:'—';
+  return`<div class="histRow"><span><b>${it.name}</b> <small>${t('necessário','needed','necesario')}: ${pace} · ${t('sua tendência','your trend','tu tendencia')}: ${trend}</small></span><strong>${weeklyVolume(it,sessions)}</strong></div>`;
+ }).join('');
+ const relLoad=[];
+ if(items.some(it=>['pull','pullHang'].includes(it.key)))
+  relLoad.push(t(`Barra fixa: cada repetição levanta ~${fmt(CALC.weight,' kg')} (seu peso).`,`Pull-ups: each rep lifts ~${fmt(CALC.weight,' kg')} (your body weight).`,`Dominadas: cada repetición levanta ~${fmt(CALC.weight,' kg')} (tu peso).`));
+ if(items.some(it=>it.key==='push'))
+  relLoad.push(t(`Flexão: cada repetição levanta ~${fmt(Math.round(CALC.weight*.65),' kg')} (≈65% de ${fmt(CALC.weight,' kg')}).`,`Push-ups: each rep lifts ~${fmt(Math.round(CALC.weight*.65),' kg')} (≈65% of ${fmt(CALC.weight,' kg')}).`,`Flexiones: cada repetición levanta ~${fmt(Math.round(CALC.weight*.65),' kg')} (≈65 % de ${fmt(CALC.weight,' kg')}).`));
+ $('calcOut').innerHTML=`
+  <div class="statGrid">
+   ${statBox('IMC / BMI',fmt(Math.round(bmi*10)/10),`${fmt(CALC.weight,' kg')} ÷ (${fmt(CALC.height/100,' m')})² · ${bmiBand}`)}
+   ${statBox(t('SESSÕES RECOMENDADAS','RECOMMENDED SESSIONS','SESIONES RECOMENDADAS'),sessions+'x/'+t('semana','week','semana'),
+     t(`sua frequência real: ${fmt(Math.round(recentFreq*10)/10)}/sem. nas últimas 4 sem. (${fmt(Math.round(freq8*10)/10)}/sem. em 8) · você tem ${CALC.days} dias`,
+       `your real frequency: ${fmt(Math.round(recentFreq*10)/10)}/wk in the last 4 wks (${fmt(Math.round(freq8*10)/10)}/wk over 8) · you have ${CALC.days} days`,
+       `tu frecuencia real: ${fmt(Math.round(recentFreq*10)/10)}/sem. en las últimas 4 sem. (${fmt(Math.round(freq8*10)/10)}/sem. en 8) · tienes ${CALC.days} días`))}
+   ${statBox(t('DURAÇÃO POR SESSÃO','SESSION LENGTH','DURACIÓN POR SESIÓN'),'≈ '+duration+' min',
+     weeksLeft?t(`${fmt(Math.round(weeksLeft*10)/10)} semanas até a prova (${fmtDate(new Date(SIM_DATE+'T12:00:00'))})`,`${fmt(Math.round(weeksLeft*10)/10)} weeks to test day (${fmtDate(new Date(SIM_DATE+'T12:00:00'))})`,`${fmt(Math.round(weeksLeft*10)/10)} semanas hasta la prueba (${fmtDate(new Date(SIM_DATE+'T12:00:00'))})`):'')}
+   ${statBox(t('PROGRESSÃO SEGURA','SAFE PROGRESSION','PROGRESIÓN SEGURA'),`+${runProg}%/${t('semana','week','semana')}`,
+     t('corrida; reps +1–2/semana; carga +2,5 kg ao completar as séries','running; reps +1–2/week; load +2.5 kg when sets are completed','carrera; repeticiones +1–2/semana; carga +2,5 kg al completar las series'))}
+  </div>
+  ${tight.length?`<p class="calcAlert">⚠ ${t(`Meta apertada no prazo em: ${tight.join(', ')}. O ritmo necessário passa da progressão segura — considere mirar o mínimo da prova, ganhar semanas ou aceitar chegar perto sem se machucar.`,
+    `Tight target for the deadline in: ${tight.join(', ')}. The required pace exceeds safe progression — consider aiming at the test minimum, gaining weeks, or arriving close without getting hurt.`,
+    `Objetivo apretado en el plazo en: ${tight.join(', ')}. El ritmo necesario supera la progresión segura: considera apuntar al mínimo, ganar semanas o llegar cerca sin lesionarte.`)}</p>`
+   :weeksLeft?`<p class="calcOk">✓ ${t('No ritmo necessário, a meta cabe no prazo com progressão segura — mantendo a constância.','At the required pace, the target fits the deadline with safe progression — if consistency holds.','Al ritmo necesario, el objetivo cabe en el plazo con progresión segura, manteniendo la constancia.')}</p>`:''}
+  <p class="histTitle">${t('VOLUME SEMANAL POR EXERCÍCIO + RITMO ATÉ A PROVA','WEEKLY VOLUME PER EXERCISE + PACE TO TEST DAY','VOLUMEN SEMANAL POR EJERCICIO + RITMO HASTA LA PRUEBA')}</p>
+  <div class="histList">${paceRows||`<p class="note">${t('Conecte seu Hevy ou veja a demo para calcular com suas marcas.','Connect your Hevy or try the demo to calculate with your marks.','Conecta tu Hevy o mira la demo para calcular con tus marcas.')}</p>`}</div>
+  ${relLoad.length?`<p class="note">${relLoad.join(' ')}</p>`:''}
+  <p class="note">${t('Idade e sexo: o sexo já ajusta as metas padrão oficiais do simulador quando o preset tem mínimo homem/mulher; a idade aqui só ajusta recuperação e progressão — não muda meta oficial nenhuma. Se o seu edital tiver faixa etária, ajuste as metas no simulador. Isto é estimativa de treino, não regra oficial da prova nem orientação médica.',
+   'Age and sex: sex already adjusts the simulator\'s official default targets when the preset has male/female minimums; age here only adjusts recovery and progression — it changes no official target. If your exam notice has age brackets, adjust the targets in the simulator. This is a training estimate, not an official test rule or medical advice.',
+   'Edad y sexo: el sexo ya ajusta los objetivos oficiales del simulador cuando la prueba tiene mínimo hombre/mujer; la edad aquí solo ajusta recuperación y progresión, no cambia ningún objetivo oficial. Si tu convocatoria tiene franjas de edad, ajusta los objetivos en el simulador. Esto es una estimación de entrenamiento, no una regla oficial ni consejo médico.')}</p>`;
+}
+function wireCalc(){
+ const fields={calcWeight:'weight',calcHeight:'height',calcAge:'age',calcDays:'days'};
+ for(const [id,key] of Object.entries(fields)){
+  const el=$(id);if(!el)continue;el.value=CALC[key];
+  el.addEventListener('input',()=>{const v=+el.value;if(v>0){CALC[key]=v;saveCalc();
+   if(CURRENT)renderCalc(CURRENT.a,modeItems(CURRENT.a));else renderCalc(analyze([]),modeItems(analyze([])));}});
+ }
+}
+
 function render(workouts,profile){
  const a=analyze(workouts);CURRENT={workouts,profile,a};
- const items=modeItems(a);
+ const items=enrichItems(a,modeItems(a));
  const goal=MODE==='constancia'?TARGETS.constancia.perWeek:3;
  const cons=consistencyPct(a,goal);
  const scored=items.filter(it=>it.hasData);
- const perf=scored.length?scored.reduce((s,it)=>s+pctOf(it),0)/scored.length:0;
+ // Desempenho do índice pesa a recência: marca antiga vale menos (ver aba do exercício).
+ const perf=scored.length?scored.reduce((s,it)=>s+effectivePct(it),0)/scored.length:0;
  const score=Math.round(perf*.6+cons*.25+a.recency*.15);
  $('score').textContent=score;$('scoreBar').style.width=score+'%';
  const stamp=score>=95?t('PRONTO','READY','LISTO'):score>=75?t('QUASE LÁ','ALMOST THERE','CASI LISTO'):score>=50?t('EM PREPARO','IN TRAINING','EN PREPARACIÓN'):t('COMEÇANDO','GETTING STARTED','EMPEZANDO');
@@ -424,6 +694,8 @@ function render(workouts,profile){
   :t('Você bate as metas deste modo. O próximo passo é manter e chegar descansado.','You hit this mode\'s targets. Next step: maintain and arrive rested.','Cumples los objetivos de este modo. El siguiente paso es mantener y llegar descansado.');
  $('coachList').innerHTML=tips.map(x=>`<li>${x}</li>`).join('');
  simulate(a,items);
+ renderTabs(a,items);
+ renderCalc(a,items);
 }
 
 // ---------- Formulário do simulador (campos mudam por modo) ----------
@@ -436,7 +708,8 @@ function buildSimForm(){
     <button type="button" data-sex="male" class="${SEX==='male'?'on':''}">${t('Homem','Male','Hombre')}</button>
     <button type="button" data-sex="female" class="${SEX==='female'?'on':''}">${t('Mulher','Female','Mujer')}</button></div></div>`:'')+
   cfg.fields.map(f=>`<label><span>${f.label[LANG]}</span><input type="number" data-field="${f.key}" value="${TARGETS[MODE][f.key]}" min="${f.min}" step="${f.step}"></label>`).join('');
- $('simDate').addEventListener('input',e=>{SIM_DATE=e.target.value;if(CURRENT)simulate(CURRENT.a,modeItems(CURRENT.a))});
+ $('simDate').addEventListener('input',e=>{SIM_DATE=e.target.value;
+  if(CURRENT){const its=modeItems(CURRENT.a);simulate(CURRENT.a,its);renderTabs(CURRENT.a,its);renderCalc(CURRENT.a,its)}});
  document.querySelectorAll('[data-sex]').forEach(btn=>btn.onclick=()=>{
   SEX=btn.dataset.sex;
   for(const f of cfg.fields)if(f.defM!==undefined)TARGETS[MODE][f.key]=SEX==='male'?f.defH:f.defM;
@@ -472,7 +745,8 @@ function setMode(mode,opts={}){
  if(opts.autoLang!==false&&ml&&ml!==LANG){setLang(ml);return}
  refreshModeTexts();
  if(CURRENT)render(CURRENT.workouts,CURRENT.profile);
- else{$('simVerdict').innerHTML=`<p class="note">${t('Conecte seu Hevy ou escolha um perfil de demonstração pra ver o veredito deste modo.','Connect your Hevy or pick a demo profile to see this mode\'s verdict.','Conecta tu Hevy o elige un perfil de demostración para ver el veredicto de este modo.')}</p>`;$('simPoints').innerHTML=''}
+ else{$('simVerdict').innerHTML=`<p class="note">${t('Conecte seu Hevy ou escolha um perfil de demonstração pra ver o veredito deste modo.','Connect your Hevy or pick a demo profile to see this mode\'s verdict.','Conecta tu Hevy o elige un perfil de demostración para ver el veredicto de este modo.')}</p>`;$('simPoints').innerHTML='';
+  const empty=analyze([]);renderTabs(empty,modeItems(empty));renderCalc(empty,modeItems(empty))}
 }
 
 // ---------- Privacidade (aviso exigido pelos termos de desenvolvedor) ----------
@@ -528,6 +802,8 @@ try{
 }catch(e){}
 if(MODES[params.get('mode')]){MODE=params.get('mode');LANG=MODE_LANG[MODE]||LANG}
 if(LOCALES[params.get('lang')])LANG=params.get('lang');
+if(params.get('tab'))TAB_KEY=params.get('tab');
+wireCalc();
 // Na abertura vale o idioma salvo/manual; a troca automática é só ao clicar numa prova.
 setLang(LANG);setMode(MODE,{autoLang:false});
 if(params.get('demo')&&PROFILES[params.get('demo')]){

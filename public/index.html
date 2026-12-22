@@ -85,12 +85,31 @@
   </div>
 </section>
 
+<section class="panel tabsPanel" id="tabsPanel">
+  <h3 id="tabsTitle">EXERCÍCIOS DA PROVA</h3>
+  <p class="note" id="tabsNote"></p>
+  <div class="exTabs" id="exTabs" role="tablist" aria-label="Exercícios / Exercises / Ejercicios"></div>
+  <div id="tabDetail" role="tabpanel"></div>
+</section>
+
 <section class="panel sim">
   <h3 id="simTitle">Simulador do dia da prova</h3>
   <p class="note" id="simNote"></p>
   <div class="simForm" id="simForm"></div>
   <div id="simVerdict" class="simVerdict"></div>
   <div id="simPoints" class="simPoints"></div>
+</section>
+
+<section class="panel calcPanel" id="calcPanel">
+  <h3 id="calcTitle">QUANTO TREINAR</h3>
+  <p class="note" id="calcNote"></p>
+  <div class="simForm calcForm">
+    <label><span data-pt="Peso (kg)" data-en="Weight (kg)" data-es="Peso (kg)">Peso (kg)</span><input type="number" id="calcWeight" min="30" max="300" step="0.5" inputmode="decimal"></label>
+    <label><span data-pt="Altura (cm)" data-en="Height (cm)" data-es="Altura (cm)">Altura (cm)</span><input type="number" id="calcHeight" min="100" max="250" step="1" inputmode="numeric"></label>
+    <label><span data-pt="Idade" data-en="Age" data-es="Edad">Idade</span><input type="number" id="calcAge" min="14" max="100" step="1" inputmode="numeric"></label>
+    <label><span data-pt="Dias disponíveis/semana" data-en="Days available/week" data-es="Días disponibles/semana">Dias disponíveis/semana</span><input type="number" id="calcDays" min="1" max="7" step="1" inputmode="numeric"></label>
+  </div>
+  <div id="calcOut"></div>
 </section>
 
 <section class="grid cards">
