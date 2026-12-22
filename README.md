@@ -38,12 +38,27 @@ npm start          # http://localhost:3000
 ```
 Sem dependências: só Node 18+. Sem conta? **Três perfis de demonstração** (iniciante, quase lá, pronto) funcionam em todos os modos — qualquer jurado testa em segundos, mesmo com a conta Hevy vazia. **PT/EN/ES** no topo (com troca automática pelo país da prova). Atalhos: `/?demo=almost&mode=fbi&lang=en`, `/?demo=almost&mode=espanha&lang=es`.
 
+## Deploy na Cloudflare (Workers, plano Free, sem cartão)
+O mesmo app roda como **Cloudflare Worker com static assets** (`src/worker.js` + `wrangler.toml`): as rotas `/api/status`, `/auth/hevy`, `/oauth/callback`, `/api/workouts` e `/api/logout` são as mesmas do `server.js`, e os arquivos de `public/` são servidos via binding `ASSETS`. Como o Worker não tem memória confiável entre requisições, os tokens da sessão ficam num cookie HttpOnly **criptografado** (AES-GCM) — nunca expostos ao JavaScript do navegador. O `server.js` (Node/Render) continua no repo como alternativa.
+
+Publicação pelo **Workers Builds**, conectado ao repositório GitHub `lucasjoaqwim/test-ready`:
+1. No dashboard da Cloudflare: **Workers & Pages → Create → Import a repository** (ou **Connect to Git**), autorize o GitHub e selecione `lucasjoaqwim/test-ready` (branch de produção: `main`).
+2. Nome do Worker: `test-ready` (igual ao `name` do `wrangler.toml`). **Build command: vazio** (sem build). **Deploy command: `npx wrangler deploy`**. Root directory: `/`.
+3. **Save and Deploy.** A URL pública fica `https://test-ready.<subdominio-da-conta>.workers.dev` — sem OAuth configurado, os perfis de demonstração já funcionam nela.
+4. Segredos (nunca no repo nem no `wrangler.toml`): em **Workers & Pages → test-ready → Settings → Variables and Secrets**, adicione como *Secret*:
+   - `HEVY_CLIENT_ID` e `HEVY_CLIENT_SECRET` — do OAuth app criado em https://developers.hevy.com (escopo somente leitura `read-workout`);
+   - `HEVY_REDIRECT_URI` — `https://test-ready.<subdominio-da-conta>.workers.dev/oauth/callback` (o mesmo cadastrado no app do Hevy; se omitir, o Worker deriva da própria origem);
+   - `SESSION_SECRET` — texto aleatório longo qualquer, usado só pra criptografar o cookie de sessão (sem ele, a chave deriva do `HEVY_CLIENT_SECRET`).
+5. Depois de salvar os segredos, faça um novo deploy (push na `main` ou **Retry deployment**) pra eles valerem.
+
+Localmente, dá pra testar o Worker com `npx wrangler dev` (segredos locais num arquivo `.dev.vars`, fora do git).
+
 ## Conectar de verdade (OAuth)
 1. Crie um OAuth app em https://developers.hevy.com (escopo somente leitura `read-workout`).
-2. Cadastre o redirect URI `https://SEU-DOMINIO/oauth/callback`.
-3. Configure as variáveis (veja `.env.example`) e reinicie:
-   `HEVY_CLIENT_ID`, `HEVY_CLIENT_SECRET`, `HEVY_REDIRECT_URI`.
-O segredo fica só no servidor; tokens ficam em sessão HttpOnly e o refresh segue a rotação oficial (cada refresh token vale uma vez). O app nunca escreve na conta do usuário.
+2. Cadastre o redirect URI `https://SEU-DOMINIO/oauth/callback` (na Cloudflare: `https://test-ready.<subdominio-da-conta>.workers.dev/oauth/callback`).
+3. Configure as variáveis (veja `.env.example`; na Cloudflare, como segredos no dashboard — seção acima):
+   `HEVY_CLIENT_ID`, `HEVY_CLIENT_SECRET`, `HEVY_REDIRECT_URI` (e `SESSION_SECRET` no Worker).
+O segredo fica só no servidor; tokens ficam em cookie de sessão HttpOnly (criptografado no Worker) e o refresh segue a rotação oficial (cada refresh token vale uma vez). O app nunca escreve na conta do usuário.
 
 ## Privacidade
 Somente leitura. Nenhum dado é gravado em disco, vendido ou usado para treinar modelos. Desconectar apaga a sessão.

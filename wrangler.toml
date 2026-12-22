@@ -1,0 +1,19 @@
+# Pronto pra Prova / Test Ready — Cloudflare Workers (plano Free, sem cartão).
+# Deploy: Workers Builds conectado ao repo GitHub lucasjoaqwim/test-ready,
+# comando de deploy "npx wrangler deploy" (build command vazio).
+# Segredos NÃO vão neste arquivo: cadastrar no dashboard da Cloudflare em
+# Workers & Pages > test-ready > Settings > Variables and Secrets:
+#   HEVY_CLIENT_ID, HEVY_CLIENT_SECRET, HEVY_REDIRECT_URI, SESSION_SECRET
+# (HEVY_REDIRECT_URI = https://test-ready.<subdominio>.workers.dev/oauth/callback;
+#  SESSION_SECRET = texto aleatório longo, só para criptografar o cookie de sessão.)
+name = "test-ready"
+main = "src/worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[assets]
+directory = "./public"
+binding = "ASSETS"
+# O Worker roda primeiro em tudo: trata /api/*, /auth/*, /oauth/* e serve
+# o resto via env.ASSETS (mesmo comportamento do server.js).
+run_worker_first = true
