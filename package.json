@@ -1,0 +1,11 @@
+{
+  "description": "Hevy Labs: transforma seu histórico no Hevy em prontidão pra qualquer prova — TAF (modo principal), força, corrida, calistenia e constância",
+  "name": "pronto-pra-prova",
+  "private": true,
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test"
+  },
+  "type": "module",
+  "version": "1.0.0"
+}

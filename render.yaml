@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: test-ready
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: HEVY_CLIENT_ID
+        sync: false
+      - key: HEVY_CLIENT_SECRET
+        sync: false
+      - key: HEVY_REDIRECT_URI
+        sync: false
