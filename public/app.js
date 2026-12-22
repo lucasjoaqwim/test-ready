@@ -474,6 +474,29 @@ function setMode(mode,opts={}){
  if(CURRENT)render(CURRENT.workouts,CURRENT.profile);
  else{$('simVerdict').innerHTML=`<p class="note">${t('Conecte seu Hevy ou escolha um perfil de demonstração pra ver o veredito deste modo.','Connect your Hevy or pick a demo profile to see this mode\'s verdict.','Conecta tu Hevy o elige un perfil de demostración para ver el veredicto de este modo.')}</p>`;$('simPoints').innerHTML=''}
 }
+
+// ---------- Privacidade (aviso exigido pelos termos de desenvolvedor) ----------
+const PRIVACY={
+ pt:{title:'Privacidade',items:[
+  'Este app lê apenas seus treinos e histórico de exercícios no Hevy, com a permissão somente leitura <b>read-workout</b> que você aprova na tela do Hevy.',
+  'Os dados são usados só para calcular sua prontidão durante a sua sessão, no seu navegador. Nada é gravado em servidor ou banco de dados, e nada é vendido ou compartilhado.',
+  'Nada é alterado na sua conta do Hevy: o app nunca cria, edita ou apaga treinos.',
+  'Para desconectar, use o botão “Desconectar meu Hevy” no topo desta página. Para revogar de vez o acesso, remova o app Test Ready nas configurações de aplicativos conectados da sua conta Hevy.',
+  'Projeto independente, feito para o Hevy Labs, sem afiliação nem endosso da Hevy.']},
+ en:{title:'Privacy',items:[
+  'This app only reads your Hevy workouts and exercise history, with the read-only <b>read-workout</b> permission you approve on Hevy\'s screen.',
+  'Your data is used only to calculate your readiness during your session, in your browser. Nothing is stored on a server or in a database, and nothing is sold or shared.',
+  'Nothing in your Hevy account is changed: the app never creates, edits or deletes workouts.',
+  'To disconnect, use the “Disconnect my Hevy” button at the top of this page. To fully revoke access, remove the Test Ready app in your Hevy account\'s connected-apps settings.',
+  'Independent project, built for Hevy Labs, not affiliated with or endorsed by Hevy.']},
+ es:{title:'Privacidad',items:[
+  'Esta app solo lee tus entrenamientos e historial de ejercicios en Hevy, con el permiso de solo lectura <b>read-workout</b> que apruebas en la pantalla de Hevy.',
+  'Los datos se usan solo para calcular tu preparación durante tu sesión, en tu navegador. Nada se guarda en un servidor ni en una base de datos, y nada se vende ni se comparte.',
+  'Nada se modifica en tu cuenta de Hevy: la app nunca crea, edita ni borra entrenamientos.',
+  'Para desconectar, usa el botón «Desconectar mi Hevy» en la parte superior de esta página. Para revocar el acceso por completo, elimina la app Test Ready en los ajustes de aplicaciones conectadas de tu cuenta de Hevy.',
+  'Proyecto independiente, creado para Hevy Labs, sin afiliación ni respaldo de Hevy.']}};
+function renderPrivacy(){const pv=PRIVACY[LANG]||PRIVACY.pt;$('privacyTitle').textContent=pv.title;$('privacyList').innerHTML=pv.items.map(i=>`<li>${i}</li>`).join('')}
+
 function setLang(lang){
  LANG=lang;document.documentElement.lang=LOCALES[lang];
  try{localStorage.setItem('pp-lang',lang)}catch(e){}
@@ -481,6 +504,7 @@ function setLang(lang){
  $('appName').textContent=APP_NAME[lang];
  document.querySelectorAll('[data-pt]').forEach(el=>{el.textContent=el.dataset[lang]||el.dataset.pt});
  document.querySelectorAll('[data-lang]').forEach(b=>b.classList.toggle('on',b.dataset.lang===lang));
+ renderPrivacy();
  if(!CURRENT)$('stamp').textContent=t('SEM DADOS','NO DATA','SIN DATOS');
  refreshModeTexts();
  if(CURRENT)render(CURRENT.workouts,CURRENT.profile);
@@ -495,6 +519,7 @@ document.querySelectorAll('.profile').forEach(btn=>{
   render(demo(btn.dataset.profile),btn.dataset.profile);
  };
 });
+$('disconnectBtn').onclick=async()=>{try{await fetch('/api/logout')}catch(e){}location.href='/'};
 const params=new URLSearchParams(location.search);
 try{
  const storedMode=localStorage.getItem('pp-mode'),storedLang=localStorage.getItem('pp-lang');
@@ -510,6 +535,6 @@ if(params.get('demo')&&PROFILES[params.get('demo')]){
  render(demo(params.get('demo')),params.get('demo'));
 }
 (async()=>{try{const s=await(await fetch('/api/status')).json();
- if(s.connected){const d=await(await fetch('/api/workouts')).json();render(d.workouts,'connected:'+(d.username||t('você','you','ti')));$('status').textContent=t('Conectado ao Hevy em modo somente leitura.','Connected to Hevy in read-only mode.','Conectado a Hevy en modo de solo lectura.')}
+ if(s.connected){$('disconnectBtn').hidden=false;const d=await(await fetch('/api/workouts')).json();render(d.workouts,'connected:'+(d.username||t('você','you','ti')));$('status').textContent=t('Conectado ao Hevy em modo somente leitura.','Connected to Hevy in read-only mode.','Conectado a Hevy en modo de solo lectura.')}
  else if(!s.oauthConfigured)$('status').textContent=t('OAuth ainda não configurado neste servidor — os perfis de demonstração funcionam sem conta, em todos os modos. Somente leitura quando conectado.','OAuth is not configured on this server yet — demo profiles work without an account, in every mode. Read-only once connected.','OAuth aún no está configurado en este servidor: los perfiles de demostración funcionan sin cuenta, en todos los modos. Solo lectura al conectar.');
 }catch(e){}})();

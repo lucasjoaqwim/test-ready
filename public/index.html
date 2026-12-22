@@ -60,7 +60,7 @@
     <p class="kicker" id="modeKicker">MODO TAF</p>
     <h2 id="heroTitle">Você treina. Mas passa no dia da prova?</h2>
     <p id="heroText"></p>
-    <div class="actions"><a class="btn primary" href="/auth/hevy" data-pt="Conectar meu Hevy" data-en="Connect my Hevy" data-es="Conectar mi Hevy">Conectar meu Hevy</a></div>
+    <div class="actions"><a class="btn primary" id="connectBtn" href="/auth/hevy" data-pt="Conectar meu Hevy" data-en="Connect my Hevy" data-es="Conectar mi Hevy">Conectar meu Hevy</a><button class="btn" id="disconnectBtn" type="button" hidden data-pt="Desconectar meu Hevy" data-en="Disconnect my Hevy" data-es="Desconectar mi Hevy">Desconectar meu Hevy</button></div>
     <p class="note" data-pt="Sem conta? Teste um perfil de demonstração — funciona em todos os modos:" data-en="No account? Try a demo profile — it works in every mode:" data-es="¿Sin cuenta? Prueba un perfil de demostración: funciona en todos los modos:">Sem conta? Teste um perfil de demonstração — funciona em todos os modos:</p>
     <div class="actions profiles">
       <button class="btn profile" data-profile="beginner" data-pt="Iniciante" data-en="Beginner" data-es="Principiante">Iniciante</button>
@@ -114,7 +114,18 @@
     <p class="note" data-pt="Sugestão automática a partir dos seus dados. Você decide; o app nunca escreve na sua conta." data-en="Automatic suggestion from your data. You decide; the app never writes to your account." data-es="Sugerencia automática a partir de tus datos. Tú decides; la app nunca escribe en tu cuenta.">Sugestão automática a partir dos seus dados. Você decide; o app nunca escreve na sua conta.</p></article>
 </section>
 
-<footer data-pt="Feito para quem treina depois do trabalho mirando uma prova — TAF de ferrovia e segurança, FBI, Marines, polícia da Espanha e de Portugal, ou a própria meta. Dados via API oficial do Hevy (OAuth, somente leitura). Projeto independente, sem afiliação com a Hevy." data-en="Built for people training after work for a test — railway and security TAF, FBI, Marines, Spain and Portugal police tests, or their own goal. Data via the official Hevy API (OAuth, read-only). Independent project, not affiliated with Hevy." data-es="Hecho para quien entrena después del trabajo preparando una prueba — TAF de ferrocarril y seguridad, FBI, Marines, policía de España y Portugal, o su propio objetivo. Datos vía la API oficial de Hevy (OAuth, solo lectura). Proyecto independiente, sin afiliación con Hevy.">Feito para quem treina depois do trabalho mirando uma prova — TAF de ferrovia e segurança, FBI, Marines, polícia da Espanha e de Portugal, ou a própria meta. Dados via API oficial do Hevy (OAuth, somente leitura). Projeto independente, sem afiliação com a Hevy.</footer>
+<section class="panel privacy" id="privacy" aria-labelledby="privacyTitle">
+  <h3 id="privacyTitle">Privacidade</h3>
+  <ul id="privacyList">
+    <li>Este app lê apenas seus treinos e histórico de exercícios no Hevy, com a permissão somente leitura <b>read-workout</b> que você aprova na tela do Hevy.</li>
+    <li>Os dados são usados só para calcular sua prontidão durante a sua sessão, no seu navegador. Nada é gravado em servidor ou banco de dados, e nada é vendido ou compartilhado.</li>
+    <li>Nada é alterado na sua conta do Hevy: o app nunca cria, edita ou apaga treinos.</li>
+    <li>Para desconectar, use o botão “Desconectar meu Hevy” no topo desta página. Para revogar de vez o acesso, remova o app Test Ready nas configurações de aplicativos conectados da sua conta Hevy.</li>
+    <li>Projeto independente, feito para o Hevy Labs, sem afiliação nem endosso da Hevy.</li>
+  </ul>
+</section>
+
+<footer><p data-pt="Feito para quem treina depois do trabalho mirando uma prova — TAF de ferrovia e segurança, FBI, Marines, polícia da Espanha e de Portugal, ou a própria meta. Dados via API oficial do Hevy (OAuth, somente leitura). Projeto independente, sem afiliação com a Hevy." data-en="Built for people training after work for a test — railway and security TAF, FBI, Marines, Spain and Portugal police tests, or their own goal. Data via the official Hevy API (OAuth, read-only). Independent project, not affiliated with Hevy." data-es="Hecho para quien entrena después del trabajo preparando una prueba — TAF de ferrocarril y seguridad, FBI, Marines, policía de España y Portugal, o su propio objetivo. Datos vía la API oficial de Hevy (OAuth, solo lectura). Proyecto independiente, sin afiliación con Hevy.">Feito para quem treina depois do trabalho mirando uma prova — TAF de ferrovia e segurança, FBI, Marines, polícia da Espanha e de Portugal, ou a própria meta. Dados via API oficial do Hevy (OAuth, somente leitura). Projeto independente, sem afiliação com a Hevy.</p><p><a href="#privacy" data-pt="Privacidade e como desconectar" data-en="Privacy and how to disconnect" data-es="Privacidad y cómo desconectar">Privacidade e como desconectar</a></p></footer>
 </main>
 <script src="app.js"></script>
 </body></html>
